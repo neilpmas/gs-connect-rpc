@@ -6,11 +6,11 @@ Boot starter dependency, with no changes to the service itself.
 
 ## What You Will Build
 
-You will start with a plain Spring Boot WebFlux application that exposes a gRPC
-`GreetingService`. As written, the only way to call it is with a native gRPC
-client. You will then add the `connectrpc-spring-boot-starter` dependency and,
-without touching a line of service code, call the very same service over HTTP
-with a JSON body:
+You will start with a plain Spring Boot WebFlux application that defines a gRPC
+`GreetingService` bean -- but with no gRPC server wired up, so nothing can call
+it yet (not even a native gRPC client; no port is bound). You will then add the
+`connectrpc-spring-boot-starter` dependency and, without touching a line of
+service code, call that same service over HTTP with a JSON body:
 
 ```
 POST /connect/greeting.v1.GreetingService/Greet
@@ -27,14 +27,22 @@ This is the [Connect protocol](https://connectrpc.com). Unlike gRPC-Web, it is
 wire-compatible with ordinary HTTP requests, so a browser can call your gRPC
 service directly — no proxy, no bridge, no separate REST controller.
 
+Full `connectrpc-spring`/`connectrpc-spring-boot` documentation:
+[neilpmas.github.io/connectrpc-spring](https://neilpmas.github.io/connectrpc-spring/).
+
 ## What You Need
 
 - About 15 minutes
-- JDK 24
+- JDK 17 or above
 
 The [`connectrpc-spring-boot-starter`](https://github.com/neilpmas/connectrpc-spring-boot)
-dependency is pulled straight from Maven Central below — no local clone or
-build needed.
+dependency is pulled straight from Maven Central below — no local build of that
+library needed. You do need a local clone of this guide's own repo, though:
+
+```bash
+git clone https://github.com/neilpmas/gs-connect-rpc.git
+cd gs-connect-rpc
+```
 
 ## Starting Out
 
@@ -86,8 +94,8 @@ cd initial
 ./gradlew build
 ```
 
-It compiles and starts — but there is no HTTP endpoint. The service can only be
-reached with a native gRPC client, which a browser cannot speak.
+It compiles and starts, but exposes nothing to call: there's no gRPC server
+bound to any port, and no HTTP endpoint either.
 
 ## Add the Starter Dependency
 
@@ -110,7 +118,7 @@ the proto and the service implementation are byte-for-byte identical to
 
 ## Call the Service over HTTP
 
-Build and run the application:
+Build and run the application (from the repo root, not from inside `initial/`):
 
 ```bash
 cd complete
@@ -137,9 +145,10 @@ The response:
 
 When the starter is on the classpath of a reactive Spring Boot application, its
 autoconfiguration activates automatically. It discovers every `BindableService`
-bean in the context — your `GreetingServiceImpl` — and exposes each RPC at
-`POST /connect/{package}.{Service}/{Method}`, content-negotiating between
-`application/json` and `application/proto`.
+bean in the context — your `GreetingServiceImpl` — and exposes each *unary* RPC
+under a `/connect` path prefix (configurable) at
+`POST /connect/{package}.{Service}/{Method}`, dispatching based on each
+request's `Content-Type` header (`application/json` or `application/proto`).
 
 No `@ComponentScan`, no manual bean wiring, no changes to the proto or the
 service. The gRPC service you already had is now reachable from any HTTP client,
