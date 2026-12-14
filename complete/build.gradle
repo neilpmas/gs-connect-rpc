@@ -10,7 +10,8 @@ version = '0.0.1-SNAPSHOT'
 
 java {
     toolchain {
-        languageVersion = JavaLanguageVersion.of(24)
+        // See initial/build.gradle for why this is 17, not 24.
+        languageVersion = JavaLanguageVersion.of(17)
     }
 }
 
