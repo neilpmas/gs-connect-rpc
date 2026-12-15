@@ -107,7 +107,7 @@ repositories {
 }
 
 dependencies {
-    implementation 'dev.neilmason:connectrpc-spring-boot-starter:0.2.1'
+    implementation 'dev.neilmason:connectrpc-spring-boot-starter:0.3.0'
     // ... existing dependencies
 }
 ```
